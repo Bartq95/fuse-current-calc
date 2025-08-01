@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Oblicz prąd spoczynkowy</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 2em;
+      background-color: #f8f8f8;
+    }
+    h1 {
+      color: #333;
+    }
+    input {
+      padding: 0.5em;
+      font-size: 1em;
+      margin-bottom: 1em;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1em;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 0.5em;
+      text-align: left;
+    }
+    th {
+      background-color: #eee;
+    }
+  </style>
+</head>
+<body>
+  <h1>Oblicz prąd spoczynkowy (dla bezpieczników)</h1>
+  <label for="voltageDrop">Spadek napięcia (w mV):</label>
+  <input type="number" id="voltageDrop" value="10" min="0" oninput="calculate()">
+
+  <table>
+    <thead>
+      <tr>
+        <th>Bezpiecznik</th>
+        <th>Rezystancja</th>
+        <th>Prąd spoczynkowy (mA)</th>
+      </tr>
+    </thead>
+    <tbody id="resultTable">
+      <!-- Tu wypełni JS -->
+    </tbody>
+  </table>
+
+  <script>
+    const fuses = [
+      { name: "5 A", resistance_mOhm: 17.3 },
+      { name: "7,5 A", resistance_mOhm: 10.3 },
+      { name: "10 A", resistance_mOhm: 7.4 },
+      { name: "15 A", resistance_mOhm: 4.6 },
+      { name: "20 A", resistance_mOhm: 3.07 },
+      { name: "25 A", resistance_mOhm: 2.33 },
+      { name: "30 A", resistance_mOhm: 1.77 },
+      { name: "40 A", resistance_mOhm: 1.3 },
+      { name: "40 A Maxi", resistance_mOhm: 1.52 },
+    ];
+
+    function calculate() {
+      const voltageDrop = parseFloat(document.getElementById("voltageDrop").value);
+      const tableBody = document.getElementById("resultTable");
+      tableBody.innerHTML = "";
+
+      fuses.forEach(fuse => {
+        const resistanceOhm = fuse.resistance_mOhm / 1000;
+        const voltageV = voltageDrop / 1000;
+        const currentA = voltageV / resistanceOhm;
+        const current_mA = currentA * 1000;
+
+        const row = `
+          <tr>
+            <td>${fuse.name}</td>
+            <td>${fuse.resistance_mOhm} mΩ</td>
+            <td>${current_mA.toFixed(2)} mA</td>
+          </tr>
+        `;
+        tableBody.innerHTML += row;
+      });
+    }
+
+    // Oblicz domyślnie przy załadowaniu
+    window.onload = calculate;
+  </script>
+</body>
+</html>
